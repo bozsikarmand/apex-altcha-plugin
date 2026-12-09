@@ -28,7 +28,7 @@ jobs:
           git diff --exit-code -- plugin tests/altcha_core.sql
 
       - name: Solver tests (Node)
-        run: node --test tests/
+        run: node --test tests/solver.test.mjs
 
       - name: Wait for the database
         run: |

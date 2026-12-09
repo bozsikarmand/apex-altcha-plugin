@@ -1,4 +1,4 @@
-// Node tests for the browser solver (node --test tests/).
+// Node tests for the browser solver (node --test tests/solver.test.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";

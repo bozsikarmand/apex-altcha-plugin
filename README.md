@@ -84,7 +84,7 @@ tests/solver.test.mjs     Node tests for the browser solver
 
 ```
 python3 scripts/build.py
-node --test tests/
+node --test tests/solver.test.mjs
 sql user/password@db @tests/run_tests.sql     # in a scratch schema; cleans up after itself
 ```
 

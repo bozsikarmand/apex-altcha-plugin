@@ -74,7 +74,7 @@ tests/solver.test.mjs     Node-tesztek a böngészőoldali megoldóhoz
 
 ```
 python3 scripts/build.py
-node --test tests/
+node --test tests/solver.test.mjs
 sql user/jelszo@db @tests/run_tests.sql     # eldobható sémában; maga után takarít
 ```
 
