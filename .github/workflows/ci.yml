@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Oracle Database Free
+        run: |
+          docker run -d --name ora -p 1521:1521 \
+            -e ORACLE_PASSWORD=ci-sys-pw -e APP_USER=altcha -e APP_USER_PASSWORD=ci-app-pw \
+            -v "$PWD":/work gvenzl/oracle-free:23-slim-faststart
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generated files are up to date
+        run: |
+          python3 scripts/build.py
+          git diff --exit-code -- plugin tests/altcha_core.sql
+
+      - name: Solver tests (Node)
+        run: node --test tests/
+
+      - name: Wait for the database
+        run: |
+          for i in $(seq 60); do
+            docker exec ora healthcheck.sh && exit 0
+            sleep 5
+          done
+          docker logs ora | tail -50; exit 1
+
+      - name: PL/SQL tests
+        run: docker exec -w /work/tests ora sqlplus -s -L altcha/ci-app-pw@localhost/FREEPDB1 @run_tests.sql
