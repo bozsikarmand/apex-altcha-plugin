@@ -28,6 +28,19 @@ Sikertelen validáció után a régi érték nem jelenik meg újra, és a widget
 ## Telepítés
 
 1. **A plugin importálása:** az alkalmazásban a Shared Components > Plug-ins > Import menüben importáld a [`plugin/item_type_plugin_dev_armands_altcha.sql`](plugin/item_type_plugin_dev_armands_altcha.sql) fájlt.
+   **APEXlang-forrás esetén:** ha az alkalmazást APEXlang split exportként tárolod (APEX 26.2), ehelyett a [`plugin/apexlang/altchaProofOfWork/`](plugin/apexlang/altchaProofOfWork) mappát másold a `shared-components/plugins/item/` alá. Utána vedd fel a komponensbeállítást a `shared-components/component-settings.apx`-be:
+
+   ```
+   componentSetting (
+       type: item
+       name: plugin/altchaProofOfWork
+       settings {
+           hmacSecretPlSqlExpression: my_secrets_pkg.get('ALTCHA')
+       }
+   )
+   ```
+
+   Az oldalelem típusa ekkor `type: plugin/altchaProofOfWork`.
 2. **A replay-tábla létrehozása:** futtasd az [`install/altcha_used.sql`](install/altcha_used.sql) szkriptet a parsing sémában. Ez ajánlott; a fájlban egy bekapcsolható napi takarító job is van.
 3. **A titok beállítása:** a Shared Components > Component Settings > ALTCHA Proof-of-Work alatt adj meg egy **PL/SQL-kifejezést**, amely visszaadja a HMAC-titkot (legalább 16 karakter). Magát a titkot tartsd az alkalmazásexporton kívül, például így:
 
@@ -67,7 +80,7 @@ A szövegüzenetek neveit és angol alapszövegeit az [angol README](README.md#t
 src/altcha_plugin.plsql   a plugin PL/SQL-kódja (render, ajax, validation callback)
 src/altcha.js, altcha.css widget
 scripts/build.py          legenerálja a plugin-fájlt és a tesztcsomagot
-plugin/                   importálható plugin (generált, commitolva)
+plugin/                   importálható plugin: SQL-export és APEXlang-mappa (generált, commitolva)
 tests/run_tests.sql       29 PL/SQL-teszt: hash- és HMAC-vektorok, kibocsátás, megoldás, manipulálás, lejárat, replay
 tests/solver.test.mjs     Node-tesztek a böngészőoldali megoldóhoz
 ```

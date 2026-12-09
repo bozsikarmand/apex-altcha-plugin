@@ -1,0 +1,93 @@
+customAttribute auto_start (
+    apexlangName: solveOnPageLoad
+    attribute: 3
+    name: Solve on Page Load
+    type: yesNo
+    appearance {
+        sequence: 30
+    }
+    default {
+        value: true
+    }
+    help {
+        helpText: When on, the challenge is solved as soon as the page loads, so the user usually finds it already verified. When off, the user starts it by clicking the box.
+    }
+)
+
+customAttribute expiry_seconds (
+    apexlangName: challengeExpiry
+    attribute: 2
+    name: Challenge Expiry
+    type: integer
+    validation {
+        required: true
+    }
+    appearance {
+        sequence: 20
+    }
+    builder {
+        unit: seconds
+    }
+    default {
+        value: 600
+    }
+    help {
+        helpText: How long a challenge stays valid after it was issued.
+    }
+)
+
+customAttribute max_number (
+    apexlangName: difficultyMaximumNumber
+    attribute: 1
+    name: Difficulty (Maximum Number)
+    type: integer
+    validation {
+        required: true
+    }
+    appearance {
+        sequence: 10
+    }
+    default {
+        value: 100000
+    }
+    help {
+        helpText: Upper bound of the number the browser searches for. The expected work is half of it: the default takes a few hundred milliseconds on a laptop; test on the slowest devices you support.
+    }
+)
+
+customAttribute replay_protection (
+    apexlangName: replayProtection
+    attribute: 4
+    name: Replay Protection
+    type: yesNo
+    appearance {
+        sequence: 40
+    }
+    default {
+        value: true
+    }
+    help {
+        helpText: When on, each solution is accepted once: its signature is stored in table ALTCHA_USED (install/altcha_used.sql) until the challenge expires.
+    }
+)
+
+customAttribute secret_expression (
+    apexlangName: hmacSecretPlSqlExpression
+    attribute: 1
+    name: HMAC Secret (PL/SQL Expression)
+    scope: app
+    type: plsqlExpressionReturningVarchar2
+    validation {
+        required: true
+    }
+    appearance {
+        sequence: 10
+    }
+    help {
+        helpText: PL/SQL expression that returns the HMAC secret used to sign challenges, at least 16 characters. Keep it out of the application export, for example in a table or a database vault. Changing it invalidates every challenge in flight.
+    }
+    examples {
+        examples: my_secrets_pkg.get('ALTCHA')
+    }
+)
+

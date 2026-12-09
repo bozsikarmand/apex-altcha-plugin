@@ -28,6 +28,19 @@ A failed validation never re-renders the old value, and after every submit the w
 ## Installation
 
 1. **Import the plug-in:** in the application, go to Shared Components > Plug-ins > Import and select [`plugin/item_type_plugin_dev_armands_altcha.sql`](plugin/item_type_plugin_dev_armands_altcha.sql).
+   **APEXlang source:** if the application is kept as an APEXlang split export (APEX 26.2), copy [`plugin/apexlang/altchaProofOfWork/`](plugin/apexlang/altchaProofOfWork) to `shared-components/plugins/item/` instead. Then add the component setting to `shared-components/component-settings.apx`:
+
+   ```
+   componentSetting (
+       type: item
+       name: plugin/altchaProofOfWork
+       settings {
+           hmacSecretPlSqlExpression: my_secrets_pkg.get('ALTCHA')
+       }
+   )
+   ```
+
+   The page item is then `type: plugin/altchaProofOfWork`.
 2. **Create the replay table:** run [`install/altcha_used.sql`](install/altcha_used.sql) in the parsing schema. This is recommended; the file also contains a daily purge job you can enable.
 3. **Set the secret:** under Shared Components > Component Settings > ALTCHA Proof-of-Work, enter a **PL/SQL expression** that returns the HMAC secret (at least 16 characters). Keep the secret itself out of the application export, for example:
 
@@ -77,7 +90,7 @@ A failed validation never re-renders the old value, and after every submit the w
 src/altcha_plugin.plsql   plug-in PL/SQL (render, ajax, validation callbacks)
 src/altcha.js, altcha.css widget
 scripts/build.py          generates the plug-in file and the test package
-plugin/                   importable plug-in (generated, committed)
+plugin/                   importable plug-in: SQL export and APEXlang folder (generated, committed)
 tests/run_tests.sql       29 PL/SQL tests: hash and HMAC vectors, issue, solve, tampering, expiry, replay
 tests/solver.test.mjs     Node tests for the browser solver
 ```

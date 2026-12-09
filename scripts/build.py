@@ -187,10 +187,89 @@ def test_package() -> str:
     )
 
 
+APEXLANG = {  # static_id -> (apexlangName, APEXlang type)
+    "secret_expression": ("hmacSecretPlSqlExpression", "plsqlExpressionReturningVarchar2"),
+    "max_number": ("difficultyMaximumNumber", "integer"),
+    "expiry_seconds": ("challengeExpiry", "integer"),
+    "auto_start": ("solveOnPageLoad", "yesNo"),
+    "replay_protection": ("replayProtection", "yesNo"),
+}
+
+
+def apexlang_attribute(a: tuple) -> str:
+    scope, seq, static_id, prompt, _typ, required, default, extra, help_text = a
+    name, typ = APEXLANG[static_id]
+    out = [f"customAttribute {static_id} (", f"    apexlangName: {name}", f"    attribute: {seq}",
+           f"    name: {prompt}"]
+    if scope == "APPLICATION":
+        out.append("    scope: app")
+    out.append(f"    type: {typ}")
+    if required:
+        out += ["    validation {", "        required: true", "    }"]
+    out += ["    appearance {", f"        sequence: {seq * 10}", "    }"]
+    if "p_unit" in extra:
+        out += ["    builder {", f"        unit: {extra['p_unit']}", "    }"]
+    if default is not None:
+        value = {"Y": "true", "N": "false"}.get(default, default) if typ == "yesNo" else default
+        out += ["    default {", f"        value: {value}", "    }"]
+    out += ["    help {", f"        helpText: {help_text}", "    }"]
+    if "p_examples" in extra:
+        out += ["    examples {", f"        examples: {extra['p_examples']}", "    }"]
+    return "\n".join(out + [")"]) + "\n"
+
+
+def write_apexlang(target: Path) -> None:
+    """The plug-in as an APEXlang split-export folder (APEX 26.2), same layout as `apex export`."""
+    plsql = (SRC / "altcha_plugin.plsql").read_text(encoding="utf-8").rstrip("\n")
+    code = "\n".join(" " * 12 + line for line in plsql.split("\n"))
+    plugin = f"""plugin altchaProofOfWork (
+    name: ALTCHA Proof-of-Work
+    staticId: {PLUGIN_NAME}
+    type: item
+    component {{
+        supports: pageItems
+        standardAttributes: [
+            visibleWidget
+            standardFormElement
+            sessionStateChangeable
+        ]
+    }}
+    source {{
+        plsqlCode:
+            ```plsql
+{code}
+            ```
+    }}
+    callbacks {{
+        renderProcedureName: render
+        ajaxProcedureName: ajax
+        validationProcedureName: validation
+    }}
+    information {{
+        version: {VERSION}
+        aboutUrl: https://github.com/bozsikarmand/apex-altcha-plugin
+        helpText: {PLUGIN_HELP}
+    }}
+)
+
+"""
+    (target / "static-files").mkdir(parents=True, exist_ok=True)
+    (target / "plugin.apx").write_text(plugin, encoding="utf-8")
+    attrs = sorted(ATTRIBUTES, key=lambda a: a[2])
+    (target / "custom-attributes.apx").write_text("\n".join(apexlang_attribute(a) for a in attrs) + "\n",
+                                                 encoding="utf-8")
+    (target / "static-files.apx").write_text(
+        "file altcha.css (\n    mimeType: text/css\n    charSet: utf-8\n)\n\n"
+        "file altcha.js (\n    mimeType: text/javascript\n    charSet: utf-8\n)\n\n", encoding="utf-8")
+    for f in ("altcha.js", "altcha.css"):
+        (target / "static-files" / f).write_bytes((SRC / f).read_bytes())
+
+
 def main() -> None:
     out = ROOT / "plugin/item_type_plugin_dev_armands_altcha.sql"
     out.parent.mkdir(exist_ok=True)
     out.write_text(plugin_file(), encoding="utf-8")
+    write_apexlang(ROOT / "plugin/apexlang/altchaProofOfWork")
     (ROOT / "tests/altcha_core.sql").write_text(test_package(), encoding="utf-8")
     print(out.relative_to(ROOT), out.stat().st_size, "bytes")
 

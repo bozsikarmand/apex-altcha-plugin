@@ -1,0 +1,45 @@
+/* ALTCHA proof-of-work item plug-in: Universal Theme friendly, light and dark */
+.a-Altcha {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--ut-field-border-color, #c2c2c2);
+    border-radius: var(--ut-field-border-radius, 6px);
+    background: var(--ut-field-background-color, #fff);
+    color: var(--ut-body-text-color, #191919);
+    font-size: 14px;
+    min-width: 260px;
+}
+.a-Altcha-box {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    opacity: .75;
+}
+.a-Altcha-box:focus-visible { outline: 2px solid var(--ut-focus-outline-color, #257de0); outline-offset: 2px; }
+.a-Altcha-box:disabled { cursor: default; }
+.a-Altcha[data-state="working"] .a-Altcha-mark {
+    position: absolute; inset: 2px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: a-Altcha-spin .8s linear infinite;
+}
+.a-Altcha[data-state="done"] .a-Altcha-box { background: #0aac23; border-color: #0aac23; opacity: 1; }
+.a-Altcha[data-state="done"] .a-Altcha-mark {
+    position: absolute; left: 6px; top: 2px; width: 6px; height: 11px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.a-Altcha[data-state="error"] .a-Altcha-box { border-color: #dc3c3d; opacity: 1; }
+.a-Altcha[data-state="error"] .a-Altcha-status { color: #dc3c3d; }
+.a-Altcha-status { flex: 1; }
+.a-Altcha-link { font-size: 11px; color: inherit; opacity: .6; text-decoration: none; }
+@keyframes a-Altcha-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .a-Altcha[data-state="working"] .a-Altcha-mark { animation: none; border-right-color: currentColor; opacity: .5; }
+}
