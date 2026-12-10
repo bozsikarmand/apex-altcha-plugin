@@ -48,8 +48,15 @@ Sikertelen validáció után a régi érték nem jelenik meg újra, és a widget
    -- a parsing sémában
    create table app_secrets (name varchar2(30) primary key, value varchar2(200) not null);
    insert into app_secrets values ('ALTCHA', dbms_random.string('x', 40));
-   -- a komponensbeállítás
-   (select value from app_secrets where name = 'ALTCHA')
+   create or replace function altcha_secret return varchar2 is
+     l_value app_secrets.value%type;
+   begin
+     select value into l_value from app_secrets where name = 'ALTCHA';
+     return l_value;
+   end;
+   /
+   -- a komponensbeállítás (PL/SQL-kifejezésben nem lehet alkérdés)
+   altcha_secret
    ```
 
 4. **Az elem felvétele:** hozz létre egy **ALTCHA Proof-of-Work** típusú oldalelemet az űrlapon, például a bejelentkező oldalon a gomb elé.

@@ -2,7 +2,15 @@
   "name": "ALTCHA Proof-of-Work",
   "version": "1.0.0",
   "description": "A page item plug-in that protects forms such as login, sign-up and contact pages from automated submissions without a third-party CAPTCHA service. The browser solves a small SHA-256 puzzle that the database issued and signed (ALTCHA v1 payload format); the item's validation checks the proof of work, the signature, the expiry and, optionally, replay. No cookies, no tracking, no external calls and no DBMS_CRYPTO grant. Keyboard-accessible, translatable (English and Hungarian included). Not affiliated with ALTCHA.",
-  "keywords": ["captcha", "altcha", "proof of work", "bot protection", "login", "security", "item"],
+  "keywords": [
+    "captcha",
+    "altcha",
+    "proof of work",
+    "bot protection",
+    "login",
+    "security",
+    "item"
+  ],
   "homepage": "https://github.com/bozsikarmand/apex-altcha-plugin",
   "bugs": {
     "url": "https://github.com/bozsikarmand/apex-altcha-plugin/issues"
@@ -19,12 +27,22 @@
     "url": "https://github.com/bozsikarmand/apex-altcha-plugin.git"
   },
   "oracle": {
-    "versions": ["19c", "21c", "23ai", "26ai"],
+    "versions": [
+      "19c",
+      "21c",
+      "23ai",
+      "26ai"
+    ],
     "apex": {
-      "versions": ["24.2", "26.1", "26.2"],
+      "versions": [
+        "24.2",
+        "26.1",
+        "26.2"
+      ],
       "plugin": {
         "internalName": "DEV.ARMANDS.ALTCHA",
         "type": "item",
+        "demo": "https://oracleapex.com/ords/r/central/altcha-demo/home",
         "previewImage": "https://raw.githubusercontent.com/bozsikarmand/apex-altcha-plugin/main/docs/login-demo.png"
       }
     }

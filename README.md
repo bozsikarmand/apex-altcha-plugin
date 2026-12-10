@@ -48,8 +48,15 @@ A failed validation never re-renders the old value, and after every submit the w
    -- in the parsing schema
    create table app_secrets (name varchar2(30) primary key, value varchar2(200) not null);
    insert into app_secrets values ('ALTCHA', dbms_random.string('x', 40));
-   -- the component setting
-   (select value from app_secrets where name = 'ALTCHA')
+   create or replace function altcha_secret return varchar2 is
+     l_value app_secrets.value%type;
+   begin
+     select value into l_value from app_secrets where name = 'ALTCHA';
+     return l_value;
+   end;
+   /
+   -- the component setting (a PL/SQL expression cannot contain a subquery)
+   altcha_secret
    ```
 
 4. **Add the item:** create a page item of type **ALTCHA Proof-of-Work** on the form, for example on the login page before the button.
