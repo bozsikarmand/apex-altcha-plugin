@@ -13,7 +13,8 @@
   ],
   "homepage": "https://github.com/bozsikarmand/apex-altcha-plugin",
   "bugs": {
-    "url": "https://github.com/bozsikarmand/apex-altcha-plugin/issues"
+    "url": "https://github.com/bozsikarmand/apex-altcha-plugin/issues",
+    "email": "git@armands.site"
   },
   "license": "MIT",
   "commercial": "No",
